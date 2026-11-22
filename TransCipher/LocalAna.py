@@ -38,43 +38,75 @@ def NgramAnalysis(cleanCipher,QuadProbs):
         return TotalScore
 
 def Map(Mapping,WIDTH,cipher):
-    Cols=[]
-    Mapped=""
-    Reordered=[]
-    baseRows=len(cipher)//WIDTH
-    numLongCols=len(cipher)%WIDTH
-    start=0
-    inverse = [0]*WIDTH
-    for i, pos in enumerate(Mapping):
-        inverse[pos] = i
-    for i in range(WIDTH):
-        currentHeight=baseRows
-        if inverse[i] < numLongCols:
-            currentHeight += 1
-        Col=cipher[start:start+currentHeight]
-        start+=currentHeight
-        Cols.append(Col)
-    for i in Mapping:
-        Reordered.append(Cols[i])
-    for i in range(baseRows+1):
-        for j in range(WIDTH):
-            if len(Reordered[j])>i:
-                Mapped+=Reordered[j][i]
-    return Mapped
-TEST=[]
-Solvs=[]
-lens=8
-for i,j,k,h,a,b,c,d in itertools.permutations(range(lens),lens):
-    Solv=""
-    Mapping=[i,j,k,h,a,b,c,d]
-    for _ in cipher:
-        Solv+=Map(Mapping,lens,_)
-    TEST.append(NgramAnalysis(Solv,QuadProbs))
-    Solvs.append(Solv)
-MaxVal=-100
-MaxIndex=-1
-for i in range(0,math.factorial(lens)):
-    if TEST[i]>MaxVal:
-        MaxVal=TEST[i]
-        MaxIndex=i
-print(Solvs[MaxIndex],MaxVal)
+    Rows=[]
+    for i in range(0,len(cipher),WIDTH):
+        Rows.append(cipher[i:i+WIDTH])
+    Mapped=[[] for _ in range(len(Rows))]
+    for i in range(len(Rows)):
+        for j in Mapping:
+            Mapped[i].append(Rows[i][j])
+    Val=""
+    for i in Mapped:
+        Val+= "".join(i)
+    return Val
+
+WIDTHS=[24]
+testCipher=""
+tempCipher=""
+
+workingScore = NgramAnalysis(tempCipher, QuadProbs)
+globalBestScore = workingScore
+globalBestCipher = tempCipher
+overallBestScore = float("-inf")
+overallBestCipher = None
+overallBestMapping = None
+for j in WIDTHS:
+    for k in range(0,10):
+        ROWS=len(cleanCipher)//j
+        Mapping=list(range(j))
+        tempCipher = Map(Mapping, j, cleanCipher)
+        workingScore = NgramAnalysis(tempCipher, QuadProbs)
+        if k==0:
+            print(f"LEN={len(Mapping)}")
+        temp = 0.2
+        failed=0
+        accepts=0
+        globalBestScore = workingScore
+        globalBestCipher = tempCipher
+        globalBestMapping = Mapping[:]
+        for i in range(50000):
+            pos1, pos2 = random.sample(range(j), 2)
+            Mapping[pos1],Mapping[pos2]=Mapping[pos2],Mapping[pos1]
+            testCipher=Map(Mapping,j,cleanCipher)
+            currentScore = NgramAnalysis(testCipher, QuadProbs)
+            diff=currentScore-workingScore
+            if i%2000==0:
+                print(i,currentScore,pos1,pos2,tempCipher[:24],temp)
+            if diff > 0:
+                workingScore = currentScore
+                tempCipher = testCipher
+                accepts+=1
+                if currentScore > globalBestScore:
+                    globalBestScore = currentScore
+                    globalBestCipher = testCipher
+                    globalBestMapping = Mapping[:]
+                    failed=0
+                else:
+                    failed+=1
+            elif 10 ** (diff / temp) > random.random():
+                workingScore = currentScore 
+                tempCipher = testCipher
+                accepts+=1
+            else:
+                Mapping[pos2],Mapping[pos1]=Mapping[pos1],Mapping[pos2]
+                failed+=1
+                #if failed>=100:
+                #    temp=min(0.015,temp+0.01)
+                #    failed=0
+            temp = max(0.0001, temp * 0.9998)
+        if globalBestScore > overallBestScore:
+            overallBestScore = globalBestScore
+            overallBestCipher = globalBestCipher
+            overallBestMapping = globalBestMapping
+        print(f"Loop {k}={globalBestScore}, Accept Rate={accepts/100000}")
+print(overallBestCipher,overallBestScore,overallBestMapping)

@@ -39,7 +39,11 @@ def NgramAnalysis(cipher,QuadProbs):
 
 WIDTHS=[24,88]
 number=len(cleanCipher)
+<<<<<<< HEAD
 for i in range(1,2):#int((number//40))):
+=======
+for i in range(2,int((number//100))):
+>>>>>>> d047a40a5003254f8684e88ffae4e783c0a9600d
     WIDTHS.append(i)
 print(WIDTHS)
 
@@ -85,7 +89,7 @@ overallBestScore = float("-inf")
 overallBestCipher = None
 overallBestMapping = None
 for j in WIDTHS:
-    for k in range(0,3):
+    for k in range(0,1):
         ROWS=len(cleanCipher)//j
         Mapping=list(range(j))
         tempCipher = Map(Mapping, j, cleanCipher)

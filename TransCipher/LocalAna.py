@@ -121,7 +121,7 @@ results = []
 
 for b in range(MIN_BLOCK, MAX_BLOCK + 1,4):
     # Scale steps slightly for larger block sizes
-    steps = min(3000, max(10000, b * 1200))
+    steps = min(30000, max(10000, b * 1200))
     score, mapping, text = solve_block_size(cleanCipher, b, restarts=3, steps_per_run=steps)
     
     div_flag = "YES" if len(cleanCipher) % b == 0 else "no"

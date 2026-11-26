@@ -30,81 +30,6 @@ def NgramAnalysis(text, QuadProbs):
         TotalScore += QuadProbs.get(text[i:i+4], Default)
     return TotalScore / Evaled
 
-<<<<<<< HEAD
-def Map(Mapping,WIDTH,cipher):
-    Rows=[]
-    for i in range(0,len(cipher),WIDTH):
-        Rows.append(cipher[i:i+WIDTH])
-    Mapped=[[] for _ in range(len(Rows))]
-    for i in range(len(Rows)):
-        for j in Mapping:
-            Mapped[i].append(Rows[i][j])
-    Val=""
-    for i in Mapped:
-        Val+= "".join(i)
-    return Val
-
-WIDTHS=[24]
-testCipher=""
-tempCipher=""
-
-workingScore = NgramAnalysis(tempCipher, QuadProbs)
-globalBestScore = workingScore
-globalBestCipher = tempCipher
-overallBestScore = float("-inf")
-overallBestCipher = None
-overallBestMapping = None
-for j in WIDTHS:
-    for k in range(0,10):
-        ROWS=len(cleanCipher)//j
-        Mapping=list(range(j))
-        tempCipher = Map(Mapping, j, cleanCipher)
-        workingScore = NgramAnalysis(tempCipher, QuadProbs)
-        if k==0:
-            print(f"LEN={len(Mapping)}")
-        temp = 0.2
-        failed=0
-        accepts=0
-        globalBestScore = workingScore
-        globalBestCipher = tempCipher
-        globalBestMapping = Mapping[:]
-        for i in range(50000):
-            pos1, pos2 = random.sample(range(j), 2)
-            Mapping[pos1],Mapping[pos2]=Mapping[pos2],Mapping[pos1]
-            testCipher=Map(Mapping,j,cleanCipher)
-            currentScore = NgramAnalysis(testCipher, QuadProbs)
-            diff=currentScore-workingScore
-            if i%2000==0:
-                print(i,currentScore,pos1,pos2,tempCipher[:24],temp)
-            if diff > 0:
-                workingScore = currentScore
-                tempCipher = testCipher
-                accepts+=1
-                if currentScore > globalBestScore:
-                    globalBestScore = currentScore
-                    globalBestCipher = testCipher
-                    globalBestMapping = Mapping[:]
-                    failed=0
-                else:
-                    failed+=1
-            elif 10 ** (diff / temp) > random.random():
-                workingScore = currentScore 
-                tempCipher = testCipher
-                accepts+=1
-            else:
-                Mapping[pos2],Mapping[pos1]=Mapping[pos1],Mapping[pos2]
-                failed+=1
-                #if failed>=100:
-                #    temp=min(0.015,temp+0.01)
-                #    failed=0
-            temp = max(0.0001, temp * 0.9998)
-        if globalBestScore > overallBestScore:
-            overallBestScore = globalBestScore
-            overallBestCipher = globalBestCipher
-            overallBestMapping = globalBestMapping
-        print(f"Loop {k}={globalBestScore}, Accept Rate={accepts/100000}")
-print(overallBestCipher,overallBestScore,overallBestMapping)
-=======
 # --- THE LOCAL ANA MAP ---
 def MapLocalAna(cipher, mapping, blockSize):
     solv = []
@@ -196,7 +121,7 @@ results = []
 
 for b in range(MIN_BLOCK, MAX_BLOCK + 1):
     # Scale steps slightly for larger block sizes
-    steps = min(30000, max(10000, b * 1200))
+    steps = min(3000, max(10000, b * 1200))
     score, mapping, text = solve_block_size(cleanCipher, b, restarts=3, steps_per_run=steps)
     
     div_flag = "YES" if len(cleanCipher) % b == 0 else "no"
@@ -212,4 +137,3 @@ print("\n" + "=" * 85)
 print(f"WINNER -> Block Size: {best_b} | Score: {best_score:.5f}")
 print(f"Best Mapping: {best_map}")
 print(f"Full Decrypted Text:\n{best_text}")
->>>>>>> d047a40a5003254f8684e88ffae4e783c0a9600d

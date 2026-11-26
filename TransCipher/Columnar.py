@@ -37,9 +37,9 @@ def NgramAnalysis(cipher,QuadProbs):
     except:
         return TotalScore
 
-WIDTHS=[24,88]
+WIDTHS=[]
 number=len(cleanCipher)
-for i in range(1,2):#int((number//40))):
+for i in range(3,int((number//40))):
     WIDTHS.append(i)
 print(WIDTHS)
 

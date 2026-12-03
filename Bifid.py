@@ -43,59 +43,56 @@ for i in range(26):
 print(Mappings)
 
 
-def Map(cipher,Mappings):
-    Rows=[]
-    Cols=[]
+def Map(cipher,Mappings,period):
     Solv=""
-    for i in range(0,len(cipher)//2):
-        Rows.append(cipher[i])
-        Cols.append(cipher[i+(len(cipher)//2)])
-    for i in range(len(Rows)):
-        Solv+=Mappings[int(Rows[i])-1][int(Cols[i])-1]
+    for blockStart in range(0,len(cipher),period*2):
+        block=cipher[blockStart:blockStart+(period*2)]
+        half=len(block)//2
+        for i in range(half):
+            Row=int(block[i])-1
+            Col=int(block[i+half])-1
+            Solv+=Mappings[Row][Col]
     return Solv
 
 
+periods=list(range(2,26))+[len(cipher)//2]
+for period in periods:
+    tempCipher=Map(cipher,Mappings,period)
+    bestCipher=tempCipher
+    bestNgram=NgramAnalysis(tempCipher,QuadProbs)
+    failed=0
+    N=50000
+    T=0.03
+    accepts=0
+    for i in range(N):
+        Row1=random.randint(0,4)
+        Row2=random.randint(0,4)
+        pos1=random.randint(0,4)
+        pos2=random.randint(0,4)
+        while (Row1,pos1)==(Row2,pos2):
+            Row2,pos2=random.randint(0,4),random.randint(0,4)
+        Mappings[Row1][pos1],Mappings[Row2][pos2]=Mappings[Row2][pos2],Mappings[Row1][pos1]
+        testCipher=Map(cipher,Mappings)
+        Ngram=NgramAnalysis(tempCipher,QuadProbs)
+        diff=NgramAnalysis(testCipher,QuadProbs)-Ngram
+        if diff>0:
+            tempCipher=testCipher
+            bestMappings = [row.copy() for row in Mappings]
+            accepts+=1
+        elif 10 ** (diff/T)>random.random():
+            tempCipher=testCipher
+            bestMappings = [row.copy() for row in Mappings]
+            accepts+=1
+        else:
+            failed+=1
+            Mappings[Row2][pos2],Mappings[Row1][pos1]=Mappings[Row1][pos1],Mappings[Row2][pos2]
+            
+        Ngram=NgramAnalysis(tempCipher,QuadProbs)
+        T=max(0.0001,T*0.9999)
+        if i%1000==0:
+            print(i,Ngram,accepts/1000)
+            accepts=0
 
-testCipher=""
-tempCipher=""
-
-for i in cipher:
-        tempCipher+=i
-        testCipher+=i
-failed=0
-N=50000
-T=0.03
-accepts=0
-for i in range(N):
-    Row1=random.randint(0,4)
-    Row2=random.randint(0,4)
-    pos1=random.randint(0,4)
-    pos2=random.randint(0,4)
-    while (Row1,pos1)==(Row2,pos2):
-        Row2,pos2=random.randint(0,4),random.randint(0,4)
-    Mappings[Row1][pos1],Mappings[Row2][pos2]=Mappings[Row2][pos2],Mappings[Row1][pos1]
-    testCipher=Map(cipher,Mappings)
-    Ngram=NgramAnalysis(tempCipher,QuadProbs)
-    diff=NgramAnalysis(testCipher,QuadProbs)-Ngram
-    if diff>0:
-        tempCipher=testCipher
-        bestMappings = [row.copy() for row in Mappings]
-        accepts+=1
-    elif 10 ** (diff/T)>random.random():
-        tempCipher=testCipher
-        bestMappings = [row.copy() for row in Mappings]
-        accepts+=1
-    else:
-        failed+=1
-        Mappings[Row2][pos2],Mappings[Row1][pos1]=Mappings[Row1][pos1],Mappings[Row2][pos2]
-        
-    Ngram=NgramAnalysis(tempCipher,QuadProbs)
-    T=max(0.0001,T*0.9999)
-    if i%1000==0:
-        print(i,Ngram,accepts/1000)
-        accepts=0
-
-print(tempCipher,Ngram)#,bestMappings)
-print(len(tempCipher),len(cipher))
-print(cipher)
+    print(tempCipher,Ngram)#,bestMappings)
+    print(len(tempCipher),len(cipher))
 

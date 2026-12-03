@@ -60,8 +60,8 @@ for i in cipher:
         tempCipher+=i
         testCipher+=i
 failed=0
-N=10000
-T=0.2
+N=50000
+T=0.6
 accepts=0
 for i in range(N):
     Row1=random.randint(0,4)
@@ -89,7 +89,7 @@ for i in range(N):
         Mappings[Row2][pos2],Mappings[Row1][pos1]=Mappings[Row1][pos1],Mappings[Row2][pos2]
         
     Ngram=NgramAnalysis(tempCipher,QuadProbs)
-    T=max(0.0001,T*0.9997)
+    T=max(0.0001,T*0.9999)
     if i%1000==0:
         print(i,Ngram,accepts/1000)
         accepts=0

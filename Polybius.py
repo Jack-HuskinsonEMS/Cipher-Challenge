@@ -34,10 +34,10 @@ def NgramAnalysis(cipher,QuadProbs):
 
 
 Mappings=[["" for _ in range(5)] for _ in range(5)]
-for i in range(25):
+for i in range(26):
     a=0
     if chr(i+65)!="J":
-        if i>10:
+        if i>9:
             a=1
         Mappings[(i-a)//5][(i-a)%5]=chr(i+65)
 print(Mappings)
@@ -46,13 +46,10 @@ print(Mappings)
 def Map(cipher,Mappings):
     Solv=""
     for i in range(0,len(cipher),2):
-        a,b=ord(cipher[i])-65,ord(cipher[i+1])-65
-        if a>10:
-            a-=1
-        if b>10:
-            b-=1
-        Solv+=Mappings[a//5][a%5]
-        Solv+=Mappings[b//5][b%5]
+        a=int(cipher[i])
+        b=int(cipher[i+1])
+        print(a,b)
+        Solv+=Mappings[a-1][b-1]
     return Solv
 
 

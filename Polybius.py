@@ -4,7 +4,7 @@ import random
 
 
 cipher=str(input("Cipher Text: ")).upper()
-cipher=re.sub(r'[^A-Z]','',cipher)
+cipher=re.sub(r'[^0-9]','',cipher)
 QuadCount={}
 Total=0
 
@@ -40,6 +40,7 @@ for i in range(25):
 
 def Map(cipher,Mappings):
     Solv=""
+    print(cipher)
     for i in range(0,len(cipher),2):
         a,b=ord(cipher[i])-65,ord(cipher[i+1])-65
         if a>10:
@@ -48,7 +49,7 @@ def Map(cipher,Mappings):
             b-=1
         Solv+=Mappings[a%5][a//5]
         Solv+=Mappings[b%5][b//5]
-        print(Solv)
+    print(f"Solv = {Solv}")
     return Solv
 
 
@@ -64,16 +65,17 @@ N=50000
 T=2
 accepts=0
 for i in range(N):
-    Row1=random.randint(5)
-    Row2=random.randint(5)
+    Row1=random.randint(0,4)
+    Row2=random.randint(0,4)
     while Row1==Row2:
-        Row2=random.randint(5)
-    pos1=random.randint(5)
+        Row2=random.randint(0,4)
+    pos1=random.randint(0,4)
     pos2=pos1
     while pos1==pos2:
-        pos2=random.randint(5)
+        pos2=random.randint(0,4)
     Mappings[Row1][pos1],Mappings[Row2][pos2]=Mappings[Row2][pos2],Mappings[Row1][pos1]
-    testCipher=Map(cipher,Mappings,KEYLEN)
+    testCipher=Map(cipher,Mappings)
+    print(f"testCipher = {testCipher}")
     diff=NgramAnalysis(testCipher,QuadProbs)-Ngram
     if diff>0:
         tempCipher=testCipher

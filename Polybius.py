@@ -3,7 +3,8 @@ import math
 import random
 
 
-cipher=str(input("Cipher Text: ")).upper()
+with open("cipherText.txt") as file:
+    cipher = file.read()
 cipher=re.sub(r'[^0-9]','',cipher)
 QuadCount={}
 Total=0
@@ -34,22 +35,24 @@ def NgramAnalysis(cipher,QuadProbs):
 
 Mappings=[["" for _ in range(5)] for _ in range(5)]
 for i in range(25):
+    a=0
     if chr(i+65)!="J":
-        Mappings[i%5][i//5]=chr(i+65)
+        if i>10:
+            a=1
+        Mappings[(i-a)//5][(i-a)%5]=chr(i+65)
+print(Mappings)
 
 
 def Map(cipher,Mappings):
     Solv=""
-    print(cipher)
     for i in range(0,len(cipher),2):
         a,b=ord(cipher[i])-65,ord(cipher[i+1])-65
         if a>10:
             a-=1
         if b>10:
             b-=1
-        Solv+=Mappings[a%5][a//5]
-        Solv+=Mappings[b%5][b//5]
-    print(f"Solv = {Solv}")
+        Solv+=Mappings[a//5][a%5]
+        Solv+=Mappings[b//5][b%5]
     return Solv
 
 

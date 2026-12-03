@@ -47,9 +47,9 @@ def Map(cipher,Mappings):
     Rows=[]
     Cols=[]
     Solv=""
-    for i in range(0,len(cipher),2):
+    for i in range(0,len(cipher)//2):
         Rows.append(cipher[i])
-        Cols.append(cipher[i+1])
+        Cols.append(cipher[i+(len(cipher)//2)])
     for i in range(len(Rows)):
         Solv+=Mappings[int(Rows[i])-1][int(Cols[i])-1]
     return Solv
@@ -64,17 +64,15 @@ for i in cipher:
         testCipher+=i
 failed=0
 N=50000
-T=0.6
+T=0.03
 accepts=0
 for i in range(N):
     Row1=random.randint(0,4)
     Row2=random.randint(0,4)
-    while Row1==Row2:
-        Row2=random.randint(0,4)
     pos1=random.randint(0,4)
-    pos2=pos1
-    while pos1==pos2:
-        pos2=random.randint(0,4)
+    pos2=random.randint(0,4)
+    while (Row1,pos1)==(Row2,pos2):
+        Row2,pos2=random.randint(0,4),random.randint(0,4)
     Mappings[Row1][pos1],Mappings[Row2][pos2]=Mappings[Row2][pos2],Mappings[Row1][pos1]
     testCipher=Map(cipher,Mappings)
     Ngram=NgramAnalysis(tempCipher,QuadProbs)

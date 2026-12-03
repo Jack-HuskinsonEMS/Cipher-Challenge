@@ -48,7 +48,6 @@ def Map(cipher,Mappings):
     for i in range(0,len(cipher),2):
         a=int(cipher[i])
         b=int(cipher[i+1])
-        print(a,b)
         Solv+=Mappings[a-1][b-1]
     return Solv
 
@@ -62,7 +61,7 @@ for i in cipher:
         testCipher+=i
 failed=0
 N=50000
-T=2
+T=0.5
 accepts=0
 for i in range(N):
     Row1=random.randint(0,4)
@@ -75,7 +74,7 @@ for i in range(N):
         pos2=random.randint(0,4)
     Mappings[Row1][pos1],Mappings[Row2][pos2]=Mappings[Row2][pos2],Mappings[Row1][pos1]
     testCipher=Map(cipher,Mappings)
-    print(f"testCipher = {testCipher}")
+    Ngram=NgramAnalysis(tempCipher,QuadProbs)
     diff=NgramAnalysis(testCipher,QuadProbs)-Ngram
     if diff>0:
         tempCipher=testCipher
@@ -87,7 +86,7 @@ for i in range(N):
         accepts+=1
     else:
         failed+=1
-        Mappings[Row][pos2],Mappings[Row][pos1]=Mappings[Row][pos1],Mappings[Row][pos2]
+        Mappings[Row2][pos2],Mappings[Row1][pos1]=Mappings[Row1][pos1],Mappings[Row2][pos2]
         
     Ngram=NgramAnalysis(tempCipher,QuadProbs)
     T=max(0.0001,T*0.9998)

@@ -56,12 +56,13 @@ def Map(cipher,Mappings,period):
 
 
 periods=list(range(2,26))+[len(cipher)//2]
+print(periods)
 for period in periods:
     tempCipher=Map(cipher,Mappings,period)
     bestCipher=tempCipher
     bestNgram=NgramAnalysis(tempCipher,QuadProbs)
     failed=0
-    N=50000
+    N=5000
     T=0.03
     accepts=0
     for i in range(N):
@@ -72,7 +73,7 @@ for period in periods:
         while (Row1,pos1)==(Row2,pos2):
             Row2,pos2=random.randint(0,4),random.randint(0,4)
         Mappings[Row1][pos1],Mappings[Row2][pos2]=Mappings[Row2][pos2],Mappings[Row1][pos1]
-        testCipher=Map(cipher,Mappings)
+        testCipher=Map(cipher,Mappings,period)
         Ngram=NgramAnalysis(tempCipher,QuadProbs)
         diff=NgramAnalysis(testCipher,QuadProbs)-Ngram
         if diff>0:

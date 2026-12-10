@@ -5,7 +5,7 @@ import random
 
 with open("cipherText.txt") as file:
     cipher = file.read()
-cipher = re.sub(r'[^A-Z]', '', cipher.upper()).replace('J', 'I')
+cipher = re.sub(r"[^A-Z]","",cipher.upper()).replace("J","I")
 QuadCount={}
 Total=0
 
@@ -43,16 +43,26 @@ for i in range(26):
 print(Mappings)
 
 
-def Map(cipher, Mappings, period):
-    lookup={Mappings[r][c]:(r, c) for r in range(5) for c in range(5)}
-    Solv = []
-    for blockStart in range(0, len(cipher), period):
-        block = cipher[blockStart:blockStart + period]
-        coords = [x for ch in block for x in lookup[ch]]
-        half = len(block)
+def Map(cipher,Mappings,period):
+    posMap={}
+    for Row in range(5):
+        for Col in range(5):
+            posMap[Mappings[Row][Col]]=(Row,Col)
+    Solv=""
+    for blockStart in range(0,len(cipher),period):
+        block=cipher[blockStart:blockStart+period]
+        coords=[]
+        for char in block:
+            Row,Col=posMap[char]
+            coords.append(Row)
+            coords.append(Col)
+        half=len(block)
         for i in range(half):
-            Solv.append(Mappings[coords[i]][coords[i + half]])
-    return "".join(Solv)
+            Row=coords[i]
+            Col=coords[i+half]
+            Solv+=Mappings[Row][Col]
+    return Solv
+
 
 
 

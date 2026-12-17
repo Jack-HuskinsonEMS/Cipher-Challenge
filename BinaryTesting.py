@@ -1,18 +1,70 @@
+import random
 from collections import Counter
 
 cipher = "VQUZWTFAUWSSADUAUFLTDTCDLTPFUWRXFUVAWCOUSRAXWVHTYTWOWVPSKWVSUWPAVTQSNZXPDUOSLTRVRTBWPTVFYLTTSBWEBGUTTHDBSXVRASMVFRMYKFUPRSHMYAPMVXWRZWSEYSBTUXUTRUORVLTZGLVQSUNUXRYYPWKLJAUVQCZVVHUCYSTYWFBOAVXTDWWWOJFRTTNNYTPYBOSMHTTWWCFPHFYYXSXYSTVACSNGXVVUSACVUWGCPUVAFVOSOXAUYAVOVWORVVWYXWYZPQSMUKAZWTRQJTXWPQZASZUOSWYAUURVNSZYILYWNWTWCVSNMXZZDBAUWSZYXNZTVFCWTGVTTZGTHDSVMAVBAZQYVWBOSXMTDDMBRFXUVTZRWZNZCOQMRWVWRXPAAJCXRBSPGUPZYOTPBUTOSTMPOLCUCVUQHNJXRRUTYZMSCYNTOSEVXAYWAYPUWJGXSWMXMZWJAAPZEWCNISKQWWGOVOYYFCJQTSAWXTHCMQJGQXXBCPYATPTXSABESSUUWUQFJNWYREWPGYQTOTADVWDZMVZTWEYVQDAVTQIYVPWKJXYMUQBBUIAZTWXFNVYCBAZFKCZTVTMORPPWPVTNWVOAMUBYEWVSWXBWYAUJXEVSBVCCZKYRWVASTSPVXCVCNCBWURVXZSOYBWWDXSAAPIGVZTXRTQUGQXUYFPPNQXSUSPECQYQRLOBUJRTWXYYXTHOBVSBSARTZZDKTURYVSMNDOVWFURWTMSTXRYNWXZPHKXSEYSTDQFQPQVVDPTJUTXOKXUPGACSEZKPPFTZUUXIKYPSKKLSCANQOXOCTTWIQGSYXZPZXAIKZEKZRYXPYWAPLZRQWTZYVTADRWIWXCKULEYPTMUEPTOCBWIKAZUXPIAXNYYQJYBXATBSSUYASGRTARGQZWTQJAPPTYSSSYSAWAPEWVWYVRSBVMTOZSBIYDRKVWTPZYUXYATRVWECXRSBWMTQRMPRTCWWRMQVTCRDTVTIPVQYFUYTQTSZVAFZVYOZRUXQXMSVYEVWWXVRUSRDBLVYYOZYJPFXZRHVUZNZKPADHLAALJNWXPYELQKVYVHWRQWRZJBSZQEDDXMGVTSNXYOEUAOSRYNTYHRWLQXJZXWVYTYUTXUCXTXVFPSDGZTSLDTZVASURQPYOOTPEVTGXKRVGUKOVYNYTWELEWVCGNGPNFASVALESTQSQUMRRDYLUYSWVRDQMKZTHCPRNEPVORKIRWGTZRTKLGUUUSTMVRYVLTRSBTWYTXPTYXDUTKWXPYPOYTRMSEVHRERVOAAAAPHYVVWROTWARUFKTNTBPWIPFZTMZQWXTUKQTLYNPVRROPTOGYATVUPANXCATXBAESAUXOWWYJWYTMTVXWARQYUXNFXYWEWWZWFGWYAEMXAZXNWUTELUCFMXLYKYBPPQNARYTBYPYWUFZURQAXBQRRRQNYUXVDCGUXPZCVVUSTVWYYUTYAYOXEPZUJQUUZBGSRWLAOKATHWCKAFSFYLAOGWLSOVWTRAZPVAXAKTRAUJUQWWNSWIGUZXPRJSCSWPSQNBUOQRJMTMMTOQYRACRVXGPOZZCKTOETWTOTBTDSPOLTVAZVUTLCCCSUVCPXDWYJETXLBSPILOQQAGUPOAZOPAAWVRZURAHYGVBUVZATXUGYWAQCZWCWNQPWLUUYWUAOWWXZSZVJUVZQTANWVQHUUQLSUQBRQYPSKZSVTWGURVHCQZSLNJZWWEZUSLHEXGQMWQOFXUQSKFMQDRRZWTDNAAURBBXUZBCLYKWBVVHEVBYTPVPQSZAXXTHXOOWBLTLFGUSSTRRSCQWVWDPSFWDQAKYWECPPVVUGSGRZYTPPVEZWXZQKTSSVCMOCWRHXDWTYSKNSURWSVZMYAAALEPUWRSBSWPBVTTVWOUWRBZUBRAYBROVKZXITQM"
 k = 45
+
+# Load an English quadgram log-prob table (e.g. from quadgrams.txt)
+QUAD = {}
+with open("english_quadgrams.txt") as f:
+    for line in f:
+        q, c = line.split()
+        QUAD[q] = float(c)
+total = sum(QUAD.values())
+import math
+QUAD_LOGP = {q: math.log(c / total) for q, c in QUAD.items()}
+FLOOR = math.log(0.01 / total)
+
+def score(text):
+    s = 0.0
+    for i in range(len(text) - 3):
+        q = text[i:i+4]
+        s += QUAD_LOGP.get(q, FLOOR)
+    return s
+
 ENG_ORDER = "ETAOINSHRDLCUMWFGYPBVKJXQZ"
 
-maps = []
-for i in range(k):
-    col = cipher[i::k]
-    cnt = Counter(col)
-    sorted_col = sorted(cnt, key=lambda c: -cnt[c])
-    mapping = {}
-    for j, c in enumerate(sorted_col):
-        mapping[c] = ENG_ORDER[j] if j < len(ENG_ORDER) else chr(65 + j)
-    maps.append(mapping)
+def init_maps():
+    maps = []
+    for i in range(k):
+        cnt = Counter(cipher[i::k])
+        m = {}
+        for j, (c, _) in enumerate(cnt.most_common()):
+            m[c] = ENG_ORDER[j] if j < len(ENG_ORDER) else c
+        maps.append(m)
+    return maps
 
-plain = ''.join(maps[i % k].get(c, '?') for i, c in enumerate(cipher))
-print(plain[:300])
+def decode(maps):
+    return ''.join(maps[i % k].get(c, c) for i, c in enumerate(cipher))
+
+best_overall = None
+
+for restart in range(50):
+    maps = init_maps()
+    # randomize a bit to escape the obvious local opt
+    for col in maps:
+        for c in col:
+            col[c] = chr(65 + random.randrange(26))
+    current = decode(maps)
+    cur_score = score(current)
+
+    for it in range(20000):
+        col_i = random.randrange(k)
+        letters = list(set(cipher[col_i::k]))
+        if len(letters) < 2:
+            continue
+        a, b = random.sample(letters, 2)
+        maps[col_i][a], maps[col_i][b] = maps[col_i][b], maps[col_i][a]
+        cand = decode(maps)
+        s = score(cand)
+        if s >= cur_score:
+            current, cur_score = cand, s
+        else:
+            maps[col_i][a], maps[col_i][b] = maps[col_i][b], maps[col_i][a]
+
+    if best_overall is None or cur_score > best_overall[0]:
+        best_overall = (cur_score, current)
+    print(restart, cur_score, current[:80])
+
+print("BEST:", best_overall[0])
+print(best_overall[1][:500])

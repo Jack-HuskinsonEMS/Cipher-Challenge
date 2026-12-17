@@ -5,5 +5,17 @@ L=len(text)
 
 Probs={}
 for i in range(0,26):
-    C=
-    Probs.update({})
+    C=chr(i+65)
+    Probs.update({C:text.count(C)/L})
+
+for k in range(1,20):
+    Pairs={}
+    for i in range(L-k):
+        ab=text[i]+text[i+k]
+        if ab not in Pairs:
+            Pairs.update({ab:1})
+        else:
+            Pairs[ab]+=1
+    MI=0.0
+    for i in Pairs:
+        

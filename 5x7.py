@@ -31,7 +31,7 @@ for Quads,Count in QuadCount.items():
     QuadProbs[Quads]=math.log10(int(Count)/Total)
 
 
-Default=math.log10(0.1/Total)
+Default=math.log10(0.2/Total)
 def NgramAnalysis(cipher,QuadProbs):
     TotalScore=0
     Evaled=0
@@ -64,7 +64,7 @@ for i in cipher:
         tempCipher+=i
         testCipher+=i
 failed=0
-N=50000
+N=100000
 T=0.6
 accepts=0
 for i in range(N):

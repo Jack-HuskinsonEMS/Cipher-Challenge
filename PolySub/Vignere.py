@@ -64,7 +64,7 @@ for i in cipher:
         tempCipher+=i
         testCipher+=i
 failed=0
-N=50000
+N=100000
 T=2
 accepts=0
 for i in range(N):

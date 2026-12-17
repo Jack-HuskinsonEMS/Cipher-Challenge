@@ -10,7 +10,7 @@ for i in range(0,26):
     C=chr(i+65)
     Probs.update({C:text.count(C)/L})
 Ks=[]
-for k in range(1,3):
+for k in range(1,7):
     Pairs={}
     for i in range(L-k):
         ab=text[i]+text[i+k]
@@ -23,5 +23,6 @@ for k in range(1,3):
         Pab=Pairs[i]/(L-k)
         MI+=Pab*math.log2(Pab/(Probs[i[0]]*Probs[i[1]]))
     Ks.append([k,MI])
-print(Ks)
+for i in Ks:
+    print(i)
 

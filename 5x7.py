@@ -13,17 +13,12 @@ cipher=""
 for i in range(len(Cipher[0])):
     for j in range(2):
         cipher+=Cipher[j][i]
-for i in range(len(cipher)):
-    if cipher[i]=="A":
-        cipher[i]="1"
-    if cipher[i]=="B":
-        cipher[i]="2"
-    if cipher[i]=="C":
-        cipher[i]="3"
-    if cipher[i]=="D":
-        cipher[i]="4"
-    if cipher[i]=="E":
-        cipher[i]="5"
+cipher=cipher.replace("A","1")
+cipher=cipher.replace("B","2")
+cipher=cipher.replace("C","3")
+cipher=cipher.replace("D","4")
+cipher=cipher.replace("E","5")
+print(cipher)
 
 with open("english_quadgrams.txt") as file:
     for line in file:
@@ -57,7 +52,7 @@ def Map(cipher,Mappings):
     for i in range(0,len(cipher),2):
         a=int(cipher[i])
         b=int(cipher[i+1])
-        Solv+=Mappings[a-1][b-1]
+        Solv+=Mappings[b-1][a-1]
     return Solv
 
 

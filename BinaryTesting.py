@@ -1,11 +1,11 @@
 with open("cipherText.txt") as file:
     cipher = file.read()
 cipher=cipher.split(" ")
+S=""
 for i in range(len(cipher)):
-    cipher[i]=int(cipher[i],2)
-for j in range(len(cipher)):
+    num=int(cipher[i],2)
     total=0
-    for k in str(j):
-        total += int(k)
-    cipher[j]=total
-print(cipher)    
+    for j in str(num):
+        total+=int(j)
+    S+=chr(total%26+65)
+print(S)    

@@ -1,4 +1,6 @@
 import re
+import math
+
 text=str(input("Cipher Text: ")).upper()
 text=re.sub(r'[^A-Z]','',text)
 L=len(text)
@@ -7,8 +9,8 @@ Probs={}
 for i in range(0,26):
     C=chr(i+65)
     Probs.update({C:text.count(C)/L})
-
-for k in range(1,20):
+Ks=[]
+for k in range(1,3):
     Pairs={}
     for i in range(L-k):
         ab=text[i]+text[i+k]
@@ -18,4 +20,8 @@ for k in range(1,20):
             Pairs[ab]+=1
     MI=0.0
     for i in Pairs:
-        
+        Pab=Pairs[i]/(L-k)
+        MI+=Pab*math.log2(Pab/(Probs[i[0]]*Probs[i[1]]))
+    Ks.append([k,MI])
+print(Ks)
+

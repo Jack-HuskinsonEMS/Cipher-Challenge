@@ -66,7 +66,7 @@ def Map(cipher,Mappings,period):
 
 
 
-periods=list(range(2,26))+[len(cipher)//2]
+periods=list(range(14,26))+[len(cipher)//2]
 print(periods)
 for period in periods:
     tempCipher=Map(cipher,Mappings,period)

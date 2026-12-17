@@ -10,7 +10,7 @@ S=""
 for i in range(0,len(s),2):
     S+=chr(int(s[i],2)%26+65)
     try:
-        S+=str(int(s[i+1],2)%10)
+        S+=chr(int(s[i+1],2)%26+65)
     except:
         pass
 print(S)

@@ -1,28 +1,25 @@
-import random
+import random, math
 from collections import Counter
 
 cipher = "VQUZWTFAUWSSADUAUFLTDTCDLTPFUWRXFUVAWCOUSRAXWVHTYTWOWVPSKWVSUWPAVTQSNZXPDUOSLTRVRTBWPTVFYLTTSBWEBGUTTHDBSXVRASMVFRMYKFUPRSHMYAPMVXWRZWSEYSBTUXUTRUORVLTZGLVQSUNUXRYYPWKLJAUVQCZVVHUCYSTYWFBOAVXTDWWWOJFRTTNNYTPYBOSMHTTWWCFPHFYYXSXYSTVACSNGXVVUSACVUWGCPUVAFVOSOXAUYAVOVWORVVWYXWYZPQSMUKAZWTRQJTXWPQZASZUOSWYAUURVNSZYILYWNWTWCVSNMXZZDBAUWSZYXNZTVFCWTGVTTZGTHDSVMAVBAZQYVWBOSXMTDDMBRFXUVTZRWZNZCOQMRWVWRXPAAJCXRBSPGUPZYOTPBUTOSTMPOLCUCVUQHNJXRRUTYZMSCYNTOSEVXAYWAYPUWJGXSWMXMZWJAAPZEWCNISKQWWGOVOYYFCJQTSAWXTHCMQJGQXXBCPYATPTXSABESSUUWUQFJNWYREWPGYQTOTADVWDZMVZTWEYVQDAVTQIYVPWKJXYMUQBBUIAZTWXFNVYCBAZFKCZTVTMORPPWPVTNWVOAMUBYEWVSWXBWYAUJXEVSBVCCZKYRWVASTSPVXCVCNCBWURVXZSOYBWWDXSAAPIGVZTXRTQUGQXUYFPPNQXSUSPECQYQRLOBUJRTWXYYXTHOBVSBSARTZZDKTURYVSMNDOVWFURWTMSTXRYNWXZPHKXSEYSTDQFQPQVVDPTJUTXOKXUPGACSEZKPPFTZUUXIKYPSKKLSCANQOXOCTTWIQGSYXZPZXAIKZEKZRYXPYWAPLZRQWTZYVTADRWIWXCKULEYPTMUEPTOCBWIKAZUXPIAXNYYQJYBXATBSSUYASGRTARGQZWTQJAPPTYSSSYSAWAPEWVWYVRSBVMTOZSBIYDRKVWTPZYUXYATRVWECXRSBWMTQRMPRTCWWRMQVTCRDTVTIPVQYFUYTQTSZVAFZVYOZRUXQXMSVYEVWWXVRUSRDBLVYYOZYJPFXZRHVUZNZKPADHLAALJNWXPYELQKVYVHWRQWRZJBSZQEDDXMGVTSNXYOEUAOSRYNTYHRWLQXJZXWVYTYUTXUCXTXVFPSDGZTSLDTZVASURQPYOOTPEVTGXKRVGUKOVYNYTWELEWVCGNGPNFASVALESTQSQUMRRDYLUYSWVRDQMKZTHCPRNEPVORKIRWGTZRTKLGUUUSTMVRYVLTRSBTWYTXPTYXDUTKWXPYPOYTRMSEVHRERVOAAAAPHYVVWROTWARUFKTNTBPWIPFZTMZQWXTUKQTLYNPVRROPTOGYATVUPANXCATXBAESAUXOWWYJWYTMTVXWARQYUXNFXYWEWWZWFGWYAEMXAZXNWUTELUCFMXLYKYBPPQNARYTBYPYWUFZURQAXBQRRRQNYUXVDCGUXPZCVVUSTVWYYUTYAYOXEPZUJQUUZBGSRWLAOKATHWCKAFSFYLAOGWLSOVWTRAZPVAXAKTRAUJUQWWNSWIGUZXPRJSCSWPSQNBUOQRJMTMMTOQYRACRVXGPOZZCKTOETWTOTBTDSPOLTVAZVUTLCCCSUVCPXDWYJETXLBSPILOQQAGUPOAZOPAAWVRZURAHYGVBUVZATXUGYWAQCZWCWNQPWLUUYWUAOWWXZSZVJUVZQTANWVQHUUQLSUQBRQYPSKZSVTWGURVHCQZSLNJZWWEZUSLHEXGQMWQOFXUQSKFMQDRRZWTDNAAURBBXUZBCLYKWBVVHEVBYTPVPQSZAXXTHXOOWBLTLFGUSSTRRSCQWVWDPSFWDQAKYWECPPVVUGSGRZYTPPVEZWXZQKTSSVCMOCWRHXDWTYSKNSURWSVZMYAAALEPUWRSBSWPBVTTVWOUWRBZUBRAYBROVKZXITQM"
 k = 45
+ENG = "ETAOINSHRDLCUMWFGYPBVKJXQZ"
 
-# Load an English quadgram log-prob table (e.g. from quadgrams.txt)
+# load quadgram log-probs (quadgrams.txt from practicalcryptography.com)
 QUAD = {}
 with open("english_quadgrams.txt") as f:
     for line in f:
         q, c = line.split()
         QUAD[q] = float(c)
-total = sum(QUAD.values())
-import math
-QUAD_LOGP = {q: math.log(c / total) for q, c in QUAD.items()}
-FLOOR = math.log(0.01 / total)
+tot = sum(QUAD.values())
+LOG = {q: math.log(c/tot) for q, c in QUAD.items()}
+FLOOR = math.log(0.01/tot)
 
-def score(text):
-    s = 0.0
-    for i in range(len(text) - 3):
-        q = text[i:i+4]
-        s += QUAD_LOGP.get(q, FLOOR)
-    return s
+def score(t):
+    return sum(LOG.get(t[i:i+4], FLOOR) for i in range(len(t)-3))
 
-ENG_ORDER = "ETAOINSHRDLCUMWFGYPBVKJXQZ"
+def decode(maps):
+    return ''.join(maps[i % k].get(c, c) for i, c in enumerate(cipher))
 
 def init_maps():
     maps = []
@@ -30,41 +27,33 @@ def init_maps():
         cnt = Counter(cipher[i::k])
         m = {}
         for j, (c, _) in enumerate(cnt.most_common()):
-            m[c] = ENG_ORDER[j] if j < len(ENG_ORDER) else c
+            m[c] = ENG[j] if j < 26 else c
         maps.append(m)
     return maps
 
-def decode(maps):
-    return ''.join(maps[i % k].get(c, c) for i, c in enumerate(cipher))
-
-best_overall = None
-
-for restart in range(50):
+best = (-1e18, None)
+for restart in range(2):
     maps = init_maps()
-    # randomize a bit to escape the obvious local opt
     for col in maps:
         for c in col:
             col[c] = chr(65 + random.randrange(26))
-    current = decode(maps)
-    cur_score = score(current)
-
-    for it in range(20000):
+    cur = decode(maps); cs = score(cur)
+    T = 20.0
+    for it in range(15000):
         col_i = random.randrange(k)
         letters = list(set(cipher[col_i::k]))
-        if len(letters) < 2:
-            continue
+        if len(letters) < 2: continue
         a, b = random.sample(letters, 2)
         maps[col_i][a], maps[col_i][b] = maps[col_i][b], maps[col_i][a]
-        cand = decode(maps)
-        s = score(cand)
-        if s >= cur_score:
-            current, cur_score = cand, s
+        cand = decode(maps); s = score(cand)
+        if s >= cs or random.random() < math.exp((s - cs)/T):
+            cur, cs = cand, s
         else:
             maps[col_i][a], maps[col_i][b] = maps[col_i][b], maps[col_i][a]
+        T *= 0.9995
+        if T < 0.05: T = 0.05
+    if cs > best[0]:
+        best = (cs, cur)
+        print(restart, cs, cur[:120])
 
-    if best_overall is None or cur_score > best_overall[0]:
-        best_overall = (cur_score, current)
-    print(restart, cur_score, current[:80])
-
-print("BEST:", best_overall[0])
-print(best_overall[1][:500])
+print("BEST:", best[0]); print(best[1][:500])

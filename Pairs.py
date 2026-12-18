@@ -1,13 +1,13 @@
-from itertools import permutations
+import itertools
 
-with open("cipherText.txt") as f:
-    cipher = f.read().strip()
+with open("cipherText.txt") as file:
+    cipher=file.read().strip().upper()
 
 Rows=[]
 for i in range(0,len(cipher),18):
     Rows.append(cipher[i:i+18])
 
-Pairs = {0: 2, 3: 5, 4: 1, 6: 8, 9: 17, 10: 14, 12: 11, 15: 13, 16: 7}
+Pairs={0:2,3:5,4:1,6:8,9:17,10:14,12:11,15:13,16:7}
 
 for i in range(len(Rows)):
     PairList=[]
@@ -16,23 +16,23 @@ for i in range(len(Rows)):
         PairList.append(pair)
     Rows[i]=PairList
 
-Tokens=[]
+TokenList=[]
 for i in range(len(Rows)):
     for j in range(9):
-        if Rows[i][j] not in Tokens:
-            Tokens.append(Rows[i][j])
-Tokens.sort()
+        if Rows[i][j] not in TokenList:
+            TokenList.append(Rows[i][j])
+TokenList.sort()
 
 NumberRows=[]
 for i in range(len(Rows)):
     NumberRow=[]
     for j in range(9):
-        NumberRow.append(Tokens.index(Rows[i][j]))
+        NumberRow.append(TokenList.index(Rows[i][j]))
     NumberRows.append(NumberRow)
 
 def Score(Order):
     Seen={}
-    Total=0
+    TotalScore=0
     Prev2=-1
     Prev1=-1
     for i in range(len(NumberRows)):
@@ -41,23 +41,21 @@ def Score(Order):
             if Prev2!=-1:
                 Triple=(Prev2,Prev1,Current)
                 Old=Seen.get(Triple,0)
-                Total+=Old
+                TotalScore+=Old
                 Seen[Triple]=Old+1
             Prev2=Prev1
             Prev1=Current
-    return Total
+    return TotalScore
 
-BestOrder=None
 BestScore=-1
-
-for Order in permutations(range(9)):
+BestOrder=None
+for Order in itertools.permutations(range(9)):
     CurrentScore=Score(Order)
     if CurrentScore>BestScore:
         BestScore=CurrentScore
         BestOrder=Order
-        print(BestOrder,BestScore)
-
-print("Best",BestOrder,BestScore)
+        print(Order,CurrentScore)
+print(f"Best={BestOrder}, Score={BestScore}")
 
 OutputTokens=[]
 for i in range(len(Rows)):
@@ -66,14 +64,14 @@ for i in range(len(Rows)):
 
 Letters="ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 TokenToLetter={}
-for i in range(len(Tokens)):
-    TokenToLetter[Tokens[i]]=Letters[i]
+for i in range(len(TokenList)):
+    TokenToLetter[TokenList[i]]=Letters[i]
 
 Output=""
 for i in range(len(OutputTokens)):
     Output+=TokenToLetter[OutputTokens[i]]
 
-with open("tokens.txt","w") as f:
-    f.write(Output)
+with open("tokens.txt","w") as file:
+    file.write(Output)
 
 print(Output[:100])

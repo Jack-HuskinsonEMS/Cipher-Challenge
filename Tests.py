@@ -1,5 +1,8 @@
 with open("cipherText.txt") as f:
     cipher = f.read()
 print(len(cipher)  )
-for i in range(0,len(cipher)+1,18):
-    pass
+Cols=[[""] for _ in range(18)]
+for i in range(0,len(cipher),18):
+    for j in range(0,18):
+        Cols[j]+=(str(cipher[i+j]))
+print(Cols)

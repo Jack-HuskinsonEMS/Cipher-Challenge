@@ -3,7 +3,7 @@ with open("cipherText.txt") as f:
 Rows=[]
 for i in range(0,len(cipher),18):
     Rows.append(cipher[i:i+18])
-Pairs = {0: 2, 3: 1, 4: 5, 6: 8, 9: 17, 10: 14, 12: 11, 15: 13, 16: 7}
+Pairs = {0: 2, 3: 5, 4: 1, 6: 8, 9: 17, 10: 14, 12: 11, 15: 13, 16: 7}
 for i in range(len(Rows)):
     PairList=[]
     for j in Pairs:
